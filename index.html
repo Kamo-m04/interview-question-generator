@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interview Question Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #2a2a3a;
+      --accent: #7c6dfa;
+      --accent2: #fa6d9a;
+      --text: #f0f0f8;
+      --muted: #888899;
+      --card: #1a1a26;
+      --success: #6dfaaa;
+    }
+
+    body {
+      font-family: 'DM Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 48px 20px 80px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124,109,250,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,109,250,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glow blobs */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(124,109,250,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124,109,250,0.12);
+      border: 1px solid rgba(124,109,250,0.3);
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--text) 0%, var(--accent) 60%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s ease 0.1s both;
+    }
+
+    .card-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,109,250,0.15);
+    }
+
+    input[type="text"]::placeholder {
+      color: var(--muted);
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 28px;
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(124,109,250,0.35);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* API Key input */
+    .api-section {
+      margin-bottom: 12px;
+    }
+
+    .api-key-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .api-key-row input {
+      font-size: 13px;
+      padding: 10px 14px;
+    }
+
+    .key-status {
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .key-status.set { color: var(--success); }
+    .key-status.unset { color: var(--accent2); }
+
+    .save-btn {
+      padding: 10px 18px;
+      font-size: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .save-btn:hover:not(:disabled) {
+      background: var(--border);
+      box-shadow: none;
+    }
+
+    /* Loading */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 40px;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .loading-text {
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Questions */
+    .questions-section {
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .questions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .questions-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .role-tag {
+      background: rgba(250,109,154,0.12);
+      border: 1px solid rgba(250,109,154,0.3);
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--accent2);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: border-color 0.2s, transform 0.2s;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .question-card:nth-child(1) { animation-delay: 0.05s; }
+    .question-card:nth-child(2) { animation-delay: 0.1s; }
+    .question-card:nth-child(3) { animation-delay: 0.15s; }
+
+    .question-card:hover {
+      border-color: rgba(124,109,250,0.3);
+      transform: translateX(4px);
+    }
+
+    .q-number {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      background: rgba(124,109,250,0.1);
+      border-radius: 6px;
+      padding: 4px 8px;
+      min-width: 28px;
+      text-align: center;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .q-text {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    /* Error */
+    .error-box {
+      background: rgba(250,109,154,0.08);
+      border: 1px solid rgba(250,109,154,0.3);
+      border-radius: 12px;
+      padding: 16px 20px;
+      color: var(--accent2);
+      font-size: 13px;
+      line-height: 1.6;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 48px;
+      color: var(--muted);
+      font-size: 12px;
+      opacity: 0.6;
+      animation: fadeUp 0.6s ease 0.3s both;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 32px 16px 60px; }
+      .card { padding: 20px; }
+      .input-row { flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useRef } = React;
+
+    // ── Gemini API call ────────────────────────────────────────────────────────
+    async function fetchInterviewQuestions(jobTitle, apiKey) {
+      const prompt = `You are an expert hiring manager and interview coach.
+Generate exactly 3 thoughtful, specific, and insightful interview questions for a "${jobTitle}" role.
+
+Rules:
+- Each question must be directly relevant to the "${jobTitle}" position
+- Questions should assess different dimensions: one behavioral, one situational, one technical/role-specific
+- Do NOT include any preamble, numbering, bullet points, or explanation
+- Return ONLY the 3 questions, each on its own line, nothing else`;
+
+      const response = await fetch(
+        'https://api.groq.com/openai/v1/chat/completions',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: 'llama3-8b-8192',
+            messages: [{ role: 'user', content: prompt }],
+            temperature: 0.7,
+            max_tokens: 512
+          })
+        }
+      );
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `API error: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const raw = data?.choices?.[0]?.message?.content || '';
+
+      // Parse lines into clean questions
+      const questions = raw
+        .split('\n')
+        .map(l => l.replace(/^[\d.\-\*\s]+/, '').trim())
+        .filter(l => l.length > 10)
+        .slice(0, 3);
+
+      if (questions.length === 0) throw new Error('No questions returned. Please try again.');
+      return questions;
+    }
+
+    // ── App ────────────────────────────────────────────────────────────────────
+    function App() {
+      const [apiKey, setApiKey]           = useState('');
+      const [savedKey, setSavedKey]       = useState('');
+      const [jobTitle, setJobTitle]       = useState('');
+      const [questions, setQuestions]     = useState([]);
+      const [loading, setLoading]         = useState(false);
+      const [error, setError]             = useState('');
+      const [currentRole, setCurrentRole] = useState('');
+      const inputRef = useRef(null);
+
+      const handleSaveKey = () => {
+        if (apiKey.trim()) {
+          setSavedKey(apiKey.trim());
+          setApiKey('');
+          setError('');
+        }
+      };
+
+      const handleGenerate = async () => {
+        const title = jobTitle.trim();
+        if (!title) { setError('Please enter a job title.'); return; }
+        if (!savedKey) { setError('Please save your Gemini API key first.'); return; }
+
+        setLoading(true);
+        setError('');
+        setQuestions([]);
+        setCurrentRole(title);
+
+        try {
+          const result = await fetchInterviewQuestions(title, savedKey);
+          setQuestions(result);
+        } catch (err) {
+          setError(err.message || 'Something went wrong. Please try again.');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      const handleKeyDown = (e) => {
+        if (e.key === 'Enter') handleGenerate();
+      };
+
+      return (
+        <div className="wrapper">
+
+          {/* Header */}
+          <div className="header">
+            <div className="badge">AI-Powered</div>
+            <h1>Interview Question Generator</h1>
+            <p className="subtitle">
+              Enter any job title and get 3 tailored interview questions instantly.
+            </p>
+          </div>
+
+          {/* API Key Card */}
+          <div className="card api-section">
+            <div className="card-label">// step 1 — groq api key</div>
+            <div className="api-key-row">
+              <input
+                type="password"
+                placeholder="Paste your Groq API key here..."
+                value={apiKey}
+                onChange={e => setApiKey(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter') handleSaveKey(); }}
+              />
+              <button className="save-btn" onClick={handleSaveKey} disabled={!apiKey.trim()}>
+                Save Key
+              </button>
+            </div>
+            <div className={`key-status ${savedKey ? 'set' : 'unset'}`}>
+              {savedKey ? '✓ API key saved — ready to generate' : '⚠ No API key saved yet'}
+            </div>
+          </div>
+
+          {/* Job Title Card */}
+          <div className="card">
+            <div className="card-label">// step 2 — enter job title</div>
+            <div className="input-row">
+              <input
+                ref={inputRef}
+                type="text"
+                placeholder="e.g. Customer Success Manager"
+                value={jobTitle}
+                onChange={e => setJobTitle(e.target.value)}
+                onKeyDown={handleKeyDown}
+                disabled={loading}
+              />
+              <button onClick={handleGenerate} disabled={loading || !savedKey}>
+                {loading ? 'Generating...' : 'Generate →'}
+              </button>
+            </div>
+          </div>
+
+          {/* Loading State */}
+          {loading && (
+            <div className="loading">
+              <div className="spinner" />
+              <span className="loading-text">Generating questions for {currentRole}...</span>
+            </div>
+          )}
+
+          {/* Error */}
+          {error && !loading && (
+            <div className="error-box">⚠ {error}</div>
+          )}
+
+          {/* Questions */}
+          {questions.length > 0 && !loading && (
+            <div className="questions-section">
+              <div className="questions-header">
+                <span className="questions-title">// interview questions</span>
+                <span className="role-tag">{currentRole}</span>
+              </div>
+              {questions.map((q, i) => (
+                <div className="question-card" key={i}>
+                  <span className="q-number">Q{i + 1}</span>
+                  <p className="q-text">{q}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="footer">
+            Built with React + Groq API (LLaMA 3) &mdash; Kamogelo Mhlanga
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
